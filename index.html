@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dot Number Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500&display=swap" rel="stylesheet">
+  <style>
+:root {
+  /* 🌅 กลางวัน : อาทิตย์ตก */
+  --bg: linear-gradient(180deg, #fde68a, #fca5a5, #bfdbfe);
+  --card: #ffffff;
+  --text: #374151;
+  --button: linear-gradient(135deg, #fb7185, #f472b6);
+  --button-text: #fff;
+  --border: #fbcfe8;
+}
+
+    body.dark {
+  /* 🌙 กลางคืน : ดวงดาว */
+  --bg: radial-gradient(circle at top, #1e3a8a, #020617);
+  --card: #020617;
+  --text: #e5e7eb;
+  --button: linear-gradient(135deg, #38bdf8, #818cf8);
+  --button-text: #020617;
+  --border: #1e293b;
+}
+
+    body {
+      background: var(--bg);
+      font-family: 'Kanit', sans-serif;
+      padding: 20px;
+      margin: 0;
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+
+
+    textarea {
+  width: 100%;
+  height: 200px;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  resize: vertical;
+  background: var(--card);
+  color: var(--text);
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  filter: brightness(1.05);
+}
+
+.result {
+  background: var(--card);
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-top: 20px;
+  white-space: pre-wrap;
+}
+
+.numbers-list {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.toggle-theme {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 14px;
+  color: #888;
+}
+
+/* ====== ธีมคริสต์มาส (เรียบ ไม่ลายตา) ====== */
+
+h2 {
+  color: #d62828;
+  text-shadow: 0 0 6px rgba(214,40,40,.25);
+}
+
+button {
+  background: linear-gradient(135deg, #d62828, #2a9d8f);
+  color: #fff;
+}
+
+.result {
+  border-left: 5px solid #2a9d8f;
+}
+
+body.dark h2 {
+  color: #f4c430;
+}
+
+/* ป้องกันเอฟเฟกต์หิมะ/canvas ที่อาจหลงมา */
+canvas,
+.snow,
+.snowflake {
+  display: none !important;
+}
+.walk-zone {
+  position: fixed;
+  bottom: 6px;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.walker {
+  position: absolute;
+  bottom: 0;
+  font-size: 40px;
+  animation: walk 18s linear infinite;
+  opacity: 0.75;
+}
+
+/* กระต่าย เดินเร็ว น่ารัก */
+.bunny {
+  animation-duration: 14s;
+}
+
+/* จิ้งจอกแดง เดินช้ากว่า ดูสุขุม */
+.fox {
+  animation-duration: 20s;
+  animation-delay: -6s;
+}
+
+@keyframes walk {
+  0% {
+    transform: translateX(-60px) scaleX(1);
+  }
+  49% {
+    transform: translateX(calc(100vw - 40px)) scaleX(1);
+  }
+  50% {
+    transform: translateX(calc(100vw - 40px)) scaleX(-1);
+  }
+  99% {
+    transform: translateX(-60px) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-60px) scaleX(1);
+  }
+}
+/* ⭐ ดาว (เฉพาะโหมดกลางคืน) */
+.stars {
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, white, transparent),
+    radial-gradient(1px 1px at 70% 40%, white, transparent),
+    radial-gradient(1px 1px at 40% 80%, white, transparent),
+    radial-gradient(1px 1px at 80% 20%, white, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s;
+}
+
+body.dark .stars {
+  opacity: .8;
+}
+/* ===== Countdown ===== */
+.countdown-card{
+  background: var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:20px;
+  text-align:center;
+}
+
+.countdown-title{
+  font-size:18px;
+  font-weight:500;
+  margin-bottom:12px;
+}
+
+.countdown{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.countdown span{
+  font-size:26px;
+  font-weight:500;
+  display:block;
+}
+
+.countdown small{
+  font-size:12px;
+  color:#888;
+}
+  </style>
+  
+</head>
+<body>
+  <!-- 🎆 New Year Countdown -->
+<div class="countdown-card">
+  <div class="countdown-title">🎆 ນັບຖອຍຫຼັງສູ່ປີໃໝ່</div>
+  <div class="countdown">
+    <div><span id="cd-days">0</span><small>ວັນ</small></div>
+    <div><span id="cd-hours">0</span><small>ຊົ່ວໂມງ</small></div>
+    <div><span id="cd-minutes">0</span><small>ນາທີ</small></div>
+    <div><span id="cd-seconds">0</span><small>ວິນາທີ</small></div>
+  </div>
+</div>
+  <div class="stars"></div>
+<div class="container">
+  <h2>🧮 Calculator (V7)</h2>
+  <p>ໂຕທົດລອງ: <code>ແອັບຍັງບໍ່ສົມບູນ</code> | <code>ຢ່າລືມກວດຄືນອີກຮອບ</code></p>
+  <textarea id="input" placeholder="ປ້ອນຕົວເລກພ້ອມລາຄາ..."></textarea>
+  <div class="buttons">
+    <button onclick="calculate()">📊 ຄຳນວນ</button>
+    <button onclick="clearAll()">🗑️ ລ້າງທັງໝົດ</button>
+  </div>
+  <div class="result" id="output">ຜົນລັບຈະປາກົດທີ່ນີ້...</div>
+
+  <div class="toggle-theme">
+    🌗 ສະຫຼັບໂໝດ: 
+    <label><input type="checkbox" onchange="toggleDarkMode(this)"> ກາງຄືນ</label>
+    
+<script>
+function clearAll() {
+  document.getElementById("input").value = "";
+  document.getElementById("output").innerHTML = "";
+}
+
+
+function calculate() {
+  const input = document.getElementById("input").value;
+  const lines = input.split(/\n+/);
+  const segments = [];
+  let currentNums = [];
+  let allNumbers = [];
+
+  for (let line of lines) {
+    line = line.replace(/ໂຕ/g, "=");
+    if (line.includes("=")) {
+      const [numsRaw, priceRaw] = line.split("=");
+      currentNums.push(numsRaw);
+      segments.push({ nums: currentNums.join(" "), priceText: priceRaw });
+      currentNums = [];
+    } else {
+      currentNums.push(line);
+    }
+  }
+
+  let outputHtml = "";
+  let setCount = 0;
+  let grandTotal = 0;
+  let totalDots = 0;
+
+  function checkTwoOrThreeDot(priceText) {
+    let result = { twoDigitPrice: 0, threeDigitPrice: 0 };
+    let matches = priceText.match(/([23])ໂຕ\s*(\d+)/g);
+    if (matches) {
+      for (let m of matches) {
+        let parts = m.match(/([23])ໂຕ\s*(\d+)/);
+        if (parts) {
+          if (parts[1] === "2") result.twoDigitPrice = parseFloat(parts[2]);
+          if (parts[1] === "3") result.threeDigitPrice = parseFloat(parts[2]);
+        }
+      }
+    }
+    return result;
+  }
+
+  for (let segment of segments) {
+    let rawNums = segment.nums.trim();
+    let rawPrice = segment.priceText.trim();
+
+    const specialMatch = rawPrice.match(/\(ຫຼັກ\s*([\d,]+)\s*ໂຕ\s*(\d+)[฿₭ບລ]?\)/);
+    const basePriceMatch = rawPrice.match(/^([^\ ]+)/);
+    const basePrice = basePriceMatch ? parseFloat(basePriceMatch[1].replace(/[^\d.]/g, "")) : 0;
+    const dotPrices = checkTwoOrThreeDot(rawPrice);
+
+    let generatedNumbers = [];
+    let total = 0;
+    let multiplier = /\(ບລ\|\ບົນລ່າງ\)/.test(rawPrice) ? 2 : 1;
+
+    const baseNumbers = rawNums.split(/[-._\s,;:\/]+/).map(x => x.trim()).filter(x => x !== "");
+    allNumbers.push(...baseNumbers);
+
+    if (!isNaN(basePrice) && basePrice > 0) {
+      const count = baseNumbers.length;
+      const localTotal = count * basePrice * multiplier;
+      total += localTotal;
+      setCount++;
+      grandTotal += localTotal;
+      totalDots += count;
+
+      outputHtml += `✅ ແຖວທີ ${setCount}:<br>` +
+                    `📦 ${count} ໂຕ × 💰 ${basePrice}${multiplier === 2 ? " × 2 (ບລ/ບົນລ່າງ)" : ""} = ${localTotal.toLocaleString()} ກີບ<br>` +
+                    `<div class="numbers-list">🔢 ${baseNumbers.join(", ")}</div><br>`;
+    }
+
+    if (specialMatch) {
+      const prefixes = specialMatch[1].split(",").map(x => x.trim());
+      const unitPrice = parseFloat(specialMatch[2]);
+      const newNums = [];
+      for (let pre of prefixes) {
+        for (let num of baseNumbers) {
+          newNums.push(pre + num);
+        }
+      }
+      const count = newNums.length;
+      const localTotal = count * unitPrice * multiplier;
+      total += localTotal;
+      setCount++;
+      grandTotal += localTotal;
+      totalDots += count;
+
+      outputHtml += `✅ ແຖວທີ ${setCount}:<br>` +
+                    `📦 ${count} ໂຕ × 💰 ${unitPrice}${multiplier === 2 ? " × 2 (ບລ/ບົນລ່າງ)" : ""} = ${localTotal.toLocaleString()} ກີບ<br>` +
+                    `<div class="numbers-list">🔢 ${newNums.join(", ")}</div><br>`;
+    }
+
+    if (dotPrices.twoDigitPrice > 0 || dotPrices.threeDigitPrice > 0) {
+      const twoDigitNums = baseNumbers.filter(n => n.length === 2);
+      const threeDigitNums = baseNumbers.filter(n => n.length === 3);
+
+      let totalTwo = twoDigitNums.length * dotPrices.twoDigitPrice;
+      let totalThree = threeDigitNums.length * dotPrices.threeDigitPrice;
+      const localTotal = (totalTwo + totalThree) * multiplier;
+      total += localTotal;
+      setCount++;
+      grandTotal += localTotal;
+      totalDots += twoDigitNums.length + threeDigitNums.length;
+
+      outputHtml += `✅ ແຖວທີ ${setCount}:<br>`;
+      outputHtml += `📦 2 ໂຕ: <b>${twoDigitNums.length}</b> × 💰 ${dotPrices.twoDigitPrice} = <b>${totalTwo.toLocaleString()}</b><br>`;
+      outputHtml += `📦 3 ໂຕ: <b>${threeDigitNums.length}</b> × 💰 ${dotPrices.threeDigitPrice} = <b>${totalThree.toLocaleString()}</b><br>`;
+      if (multiplier === 2) outputHtml += `× 2 (ບລ/ບົນລ່າງ)<br>`;
+      outputHtml += `= <b>${localTotal.toLocaleString()} ກີບ</b><br>`;
+      outputHtml += `<div class="numbers-list">🔢 ເລກທັງຫມົດ: ${baseNumbers.join(", ")}</div><br>`;
+    }
+  }
+ if (setCount > 0) {
+    outputHtml += `<hr><b>💵 ລວມທັງໝົດ: ${grandTotal.toLocaleString()} ກີບ</b>`;
+  }
+
+  document.getElementById("output").innerHTML = outputHtml || "⚠️ ບໍ່ພົບຂໍ້ມູນ";
+}
+
+function clearAll() {
+  document.getElementById("input").value = "";
+  document.getElementById("output").innerText = "ຜົນລັບຈະປາກົດທີ່ນີ້...";
+}
+
+function toggleDarkMode(el) {
+  document.body.classList.toggle("dark", el.checked);
+}
+/* ===== New Year Countdown ===== */
+const newYear = new Date("January 1, 2026 00:00:00").getTime();
+
+setInterval(() => {
+  const now = new Date().getTime();
+  const diff = newYear - now;
+  if (diff < 0) return;
+
+  document.getElementById("cd-days").innerText =
+    Math.floor(diff / (1000 * 60 * 60 * 24));
+  document.getElementById("cd-hours").innerText =
+    Math.floor((diff / (1000 * 60 * 60)) % 24);
+  document.getElementById("cd-minutes").innerText =
+    Math.floor((diff / (1000 * 60)) % 60);
+  document.getElementById("cd-seconds").innerText =
+    Math.floor((diff / 1000) % 60);
+}, 1000);
+</script>
+</body>
+</html>
+  
